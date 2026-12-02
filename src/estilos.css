@@ -1,0 +1,381 @@
+/*
+=====================================================================
+  PROPÓSITO
+  - Definir el aspecto visual de la aplicación de horarios: una
+    versión moderna de "Mi Horario" del buscador de cursos UC.
+
+  DESCRIPCIÓN
+  - Tarjetas blancas sobre fondo gris azulado, con modo claro y oscuro.
+  - Un color por tipo de clase, con la misma leyenda que la UC.
+  - Buscador fijo a la izquierda y horario a la derecha.
+=====================================================================
+*/
+:root {
+  --fondo: #EEF2F7;
+  --superficie: #FFFFFF;
+  --superficie-2: #F6F8FB;
+  --texto: #18222F;
+  --texto-suave: #5E6B7C;
+  --linea: #E1E6EE;
+  --linea-fuerte: #C9D2DE;
+  --acento: #0A5BC4;
+  --acento-suave: #E4EEFB;
+  --amarillo: #F2B705;
+  --tope: #D2382A;
+  --tope-suave: #FCE8E6;
+  --sombra: 0 1px 2px rgba(24, 34, 47, 0.06), 0 4px 14px rgba(24, 34, 47, 0.05);
+
+  /* Colores por tipo de clase: fondo y texto */
+  --catedra: #FFE0AE;      --catedra-t: #7C4A00;
+  --ayudantia: #CBEED2;    --ayudantia-t: #1D6230;
+  --laboratorio: #D2E3FA;  --laboratorio-t: #1B4A8A;
+  --terreno: #F8D6F3;      --terreno-t: #842B76;
+  --taller: #E0D7FA;       --taller-t: #4F3797;
+  --practica: #E8E5C2;     --practica-t: #5D5920;
+  --tesis: #CBF0ED;        --tesis-t: #1A6560;
+  --otro: #FAD1CC;         --otro-t: #92271D;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #0F151C;
+    --superficie: #18212B;
+    --superficie-2: #1E2833;
+    --texto: #E6ECF2;
+    --texto-suave: #98A6B6;
+    --linea: #283441;
+    --linea-fuerte: #364556;
+    --acento: #78AEF3;
+    --acento-suave: #1C2E45;
+    --amarillo: #F5C842;
+    --tope: #FF7E70;
+    --tope-suave: #3B2020;
+    --sombra: 0 1px 2px rgba(0, 0, 0, 0.3);
+
+    --catedra: #4A3517;      --catedra-t: #FFD9A0;
+    --ayudantia: #1E3E26;    --ayudantia-t: #A9E3B4;
+    --laboratorio: #1D3352;  --laboratorio-t: #B7D2F7;
+    --terreno: #452440;      --terreno-t: #F2BDE9;
+    --taller: #2F2752;       --taller-t: #CEC2F6;
+    --practica: #3A3820;     --practica-t: #E0DCA6;
+    --tesis: #173E3B;        --tesis-t: #A8E6E0;
+    --otro: #4A2420;         --otro-t: #F7B6AD;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled, input:disabled { opacity: 0.6; cursor: wait; }
+:focus-visible { outline: 2px solid var(--amarillo); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+
+.pagina { max-width: 1320px; margin: 0 auto; padding: 20px 24px 40px; }
+
+/* Encabezado */
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-bottom: 20px;
+}
+.marca { display: flex; align-items: baseline; gap: 10px; }
+.marca h1 { font-size: 24px; letter-spacing: -0.01em; }
+.periodo {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--amarillo);
+  color: #2B2000;
+  font-weight: 700;
+  font-size: 13px;
+}
+.pestanas { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.pestanas button {
+  padding: 5px 12px;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 999px;
+  background: var(--superficie);
+}
+.pestanas button[aria-pressed="true"] {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--superficie);
+  font-weight: 700;
+}
+.pestanas .accion { border-style: dashed; background: transparent; color: var(--texto-suave); }
+
+/* Distribución principal */
+main {
+  display: grid;
+  grid-template-columns: minmax(290px, 360px) 1fr;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  main { grid-template-columns: 1fr; }
+}
+.semana { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+/* Tarjetas */
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+  padding: 16px 18px;
+}
+.tarjeta-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.tarjeta-cabecera h2 { font-size: 17px; }
+.total { color: var(--texto-suave); font-size: 13px; }
+.insignia-tope {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--tope-suave);
+  color: var(--tope);
+  font-weight: 700;
+  font-size: 12.5px;
+}
+.ayuda { color: var(--texto-suave); font-size: 12.5px; }
+.vacio { color: var(--texto-suave); font-size: 13.5px; }
+.mensaje { padding: 8px 10px; border-radius: 8px; background: var(--acento-suave); font-size: 13px; }
+.mensaje.error { background: var(--tope-suave); color: var(--tope); }
+
+/* Buscador */
+.buscador {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100vh - 32px);
+}
+@media (max-width: 920px) {
+  .buscador { position: static; max-height: none; }
+}
+.campo-busqueda {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--texto-suave);
+  box-shadow: var(--sombra);
+}
+.campo-busqueda:focus-within { border-color: var(--acento); }
+.campo-busqueda input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 0;
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+  outline: none;
+}
+.resultados {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.curso {
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+  padding: 12px;
+}
+.curso h2 { font-size: 14.5px; line-height: 1.3; }
+.curso .sigla { color: var(--acento); }
+.curso .detalle { color: var(--texto-suave); font-size: 12.5px; margin: 2px 0 8px; }
+.seccion {
+  padding: 9px 10px;
+  margin-top: 6px;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  background: var(--superficie-2);
+}
+.seccion:hover { border-color: var(--amarillo); }
+.seccion.elegida { border-color: var(--acento); background: var(--acento-suave); }
+.seccion-cabecera { display: flex; align-items: center; gap: 8px; }
+.seccion .titulo { font-weight: 700; }
+.seccion .nrc { color: var(--texto-suave); font-size: 12px; }
+.seccion button {
+  margin-left: auto;
+  padding: 3px 12px;
+  border: 1px solid var(--acento);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--acento);
+  font-weight: 700;
+  font-size: 12.5px;
+}
+.seccion.elegida button { background: var(--acento); color: var(--superficie); }
+.seccion .profesor { font-size: 12.5px; margin-top: 2px; }
+.seccion .bloques { list-style: none; margin: 4px 0 0; padding: 0; font-size: 12.5px; color: var(--texto-suave); }
+.seccion .vacantes { font-size: 12px; color: var(--texto-suave); margin-top: 4px; }
+.seccion .vacantes.sin-cupo { color: var(--tope); font-weight: 700; }
+
+/* Horario semanal */
+.tabla-contenedor { overflow-x: auto; }
+.tabla-horario {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.tabla-horario thead th {
+  padding: 0 0 8px;
+  font-size: 13px;
+  color: var(--texto-suave);
+  font-weight: 700;
+}
+.tabla-horario thead th:first-child { width: 54px; }
+.tabla-horario .hora {
+  padding: 0 10px 0 0;
+  text-align: right;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--texto-suave);
+  vertical-align: middle;
+}
+.tabla-horario td {
+  height: 38px;
+  padding: 3px;
+  border-top: 1px solid var(--linea);
+  border-left: 1px solid var(--linea);
+  vertical-align: middle;
+}
+.tabla-horario tr td:last-child { border-right: 1px solid var(--linea); }
+.tabla-horario tbody tr:last-child td { border-bottom: 1px solid var(--linea); }
+.tabla-horario tbody tr:first-child td:nth-child(2) { border-top-left-radius: 8px; }
+.tabla-horario tbody tr:first-child td:last-child { border-top-right-radius: 8px; }
+.tabla-horario tbody tr:last-child td:nth-child(2) { border-bottom-left-radius: 8px; }
+.tabla-horario tbody tr:last-child td:last-child { border-bottom-right-radius: 8px; }
+.tabla-horario .almuerzo td {
+  height: 24px;
+  padding: 0;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  color: var(--texto-suave);
+  background: repeating-linear-gradient(-45deg, var(--superficie-2) 0 6px, transparent 6px 12px);
+}
+
+.clase {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  padding: 3px 4px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: default;
+}
+.clase + .clase { margin-top: 3px; }
+.clase-sigla { font-weight: 700; }
+.clase-seccion { opacity: 0.75; }
+.clase.tope { box-shadow: inset 0 0 0 2px var(--tope); }
+.clase.vista { opacity: 0.55; outline: 1.5px dashed currentColor; outline-offset: -1.5px; }
+.clase.vista.tope { opacity: 0.9; outline: 2px dashed var(--tope); outline-offset: -2px; box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .clase.vista { animation: aparecer 120ms ease-out; }
+  @keyframes aparecer { from { opacity: 0; } }
+}
+
+.tipo-catedra { background: var(--catedra); color: var(--catedra-t); }
+.tipo-ayudantia { background: var(--ayudantia); color: var(--ayudantia-t); }
+.tipo-laboratorio { background: var(--laboratorio); color: var(--laboratorio-t); }
+.tipo-terreno { background: var(--terreno); color: var(--terreno-t); }
+.tipo-taller { background: var(--taller); color: var(--taller-t); }
+.tipo-practica { background: var(--practica); color: var(--practica-t); }
+.tipo-tesis { background: var(--tesis); color: var(--tesis-t); }
+.tipo-otro { background: var(--otro); color: var(--otro-t); }
+
+.leyenda {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 12.5px;
+  color: var(--texto-suave);
+}
+.leyenda li { display: flex; align-items: center; gap: 6px; }
+.muestra { width: 12px; height: 12px; border-radius: 3px; }
+.lista-topes {
+  margin: 12px 0 0;
+  padding: 8px 12px 8px 28px;
+  border-radius: 8px;
+  background: var(--tope-suave);
+  color: var(--tope);
+  font-size: 13px;
+}
+
+/* Mis cursos y mis evaluaciones */
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.lista-cursos { list-style: none; margin: 0; padding: 0; }
+.lista-cursos li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--linea);
+}
+.lista-cursos li:first-child { border-top: 0; padding-top: 0; }
+.curso-texto { min-width: 0; flex: 1; }
+.curso-linea { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.curso-detalle { font-size: 12.5px; color: var(--texto-suave); }
+.curso-acciones { display: flex; gap: 4px; }
+.boton-icono {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  background: var(--superficie-2);
+  color: var(--texto-suave);
+}
+.boton-icono:hover { color: var(--acento); border-color: var(--acento); }
+.boton-icono.quitar:hover { color: var(--tope); border-color: var(--tope); background: var(--tope-suave); }
+
+.grupo-pruebas + .grupo-pruebas { margin-top: 12px; }
+.grupo-pruebas h3 { font-size: 13.5px; margin-bottom: 4px; }
+.grupo-pruebas ul { list-style: none; margin: 0; padding: 0; }
+.grupo-pruebas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-top: 1px solid var(--linea);
+  font-size: 13px;
+}
+.prueba-cuando { color: var(--texto-suave); text-align: right; }
+.tarjeta .ayuda { margin-top: 10px; }
