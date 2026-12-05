@@ -9,6 +9,8 @@
   - Pinta cada clase según su tipo (cátedra, ayudantía, etc.).
   - Marca los topes y muestra con borde punteado la sección que se
     está mirando en el buscador.
+  - En el celular oculta la columna del sábado si no tiene clases,
+    para que la semana quepa sin deslizar hacia el lado.
 =====================================================================
 */
 import { DIAS_LARGOS, MODULOS, TIPOS, formatoHora } from "../horario.js";
@@ -46,6 +48,18 @@ export default function Grilla({ celdas, topes }) {
     textoTopes = "1 tope";
   }
 
+  // Revisa si alguna clase cae el sábado (última columna)
+  let haySabado = false;
+  for (const fila of celdas) {
+    if (fila[5] && fila[5].length > 0) {
+      haySabado = true;
+    }
+  }
+  let claseTabla = "tabla-horario";
+  if (!haySabado) {
+    claseTabla += " sin-sabado";
+  }
+
   const filas = [];
   MODULOS.forEach(function (modulo, m) {
     filas.push(
@@ -66,7 +80,9 @@ export default function Grilla({ celdas, topes }) {
       filas.push(
         <tr key="almuerzo" className="almuerzo">
           <th scope="row" className="hora">13:30</th>
-          <td colSpan={6}>Almuerzo</td>
+          <td colSpan={5}>Almuerzo</td>
+          {/* Celda aparte para el sábado, así se puede ocultar en el celular */}
+          <td className="almuerzo-sabado"></td>
         </tr>
       );
     }
@@ -82,7 +98,7 @@ export default function Grilla({ celdas, topes }) {
       </div>
 
       <div className="tabla-contenedor">
-        <table className="tabla-horario">
+        <table className={claseTabla}>
           <thead>
             <tr>
               <th aria-hidden="true"></th>

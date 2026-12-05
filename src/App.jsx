@@ -11,6 +11,8 @@
   - Al pasar el mouse sobre una sección, se ve dónde caería en la semana.
   - Avisa cuando dos clases chocan y suma los créditos.
   - Guarda varios horarios en el navegador para compararlos.
+  - En el celular separa la búsqueda y el horario en dos vistas, con una
+    barra inferior para cambiar entre ellas.
 =====================================================================
 */
 import { useEffect, useMemo, useState } from "react";
@@ -37,6 +39,8 @@ export default function App() {
   const [buscado, setBuscado] = useState(false);
   const [vistaPrevia, setVistaPrevia] = useState(null);
   const [guardado, setGuardado] = useHorariosGuardados();
+  // Vista visible en el celular: "buscar" u "horario" (en pantallas grandes se ven ambas)
+  const [vistaMovil, setVistaMovil] = useState("buscar");
 
   // Carga del listado de cursos desde GitHub
   useEffect(function () {
@@ -99,6 +103,18 @@ export default function App() {
     setVistaPrevia(null);
   }
 
+  function cambiarVistaMovil(vista) {
+    setVistaMovil(vista);
+    setVistaPrevia(null);
+    window.scrollTo(0, 0);
+  }
+
+  // Desde "Mis cursos" se busca un ramo y, en el celular, se pasa a la vista de búsqueda
+  function buscarDesdeResumen(texto) {
+    buscar(texto);
+    cambiarVistaMovil("buscar");
+  }
+
   function elegirHorario(nombre) {
     setGuardado(function (previo) {
       return { ...previo, activo: nombre };
@@ -144,7 +160,7 @@ export default function App() {
         alCopiar={copiarHorario}
         alBorrar={borrarHorario}
       />
-      <main>
+      <main className={"vista-" + vistaMovil}>
         <Buscador
           cargando={indice === null && !errorCarga}
           errorCarga={errorCarga}
@@ -159,9 +175,26 @@ export default function App() {
         />
         <section className="semana" aria-label="Mi horario">
           <Grilla celdas={celdas} topes={topes} />
-          <Resumen lista={lista} alQuitar={alternar} alBuscar={buscar} />
+          <Resumen lista={lista} alQuitar={alternar} alBuscar={buscarDesdeResumen} />
         </section>
       </main>
+      <nav className="barra-movil" aria-label="Cambiar de vista">
+        <button
+          type="button"
+          aria-pressed={vistaMovil === "buscar"}
+          onClick={function () { cambiarVistaMovil("buscar"); }}
+        >
+          Buscar
+        </button>
+        <button
+          type="button"
+          aria-pressed={vistaMovil === "horario"}
+          onClick={function () { cambiarVistaMovil("horario"); }}
+        >
+          Mi horario
+          {lista.length > 0 && <span className="contador">{lista.length}</span>}
+        </button>
+      </nav>
     </div>
   );
 }

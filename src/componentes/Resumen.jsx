@@ -33,7 +33,12 @@ function MisCursos({ lista, alQuitar, alBuscar }) {
     textoTotal = textoCursos;
   }
 
-  let contenido = <p className="vacio">Todavía no agregas ramos. Búscalos a la izquierda y aprieta Agregar.</p>;
+  let contenido = (
+    <p className="vacio">
+      <span className="solo-escritorio">Todavía no agregas ramos. Búscalos a la izquierda y aprieta Agregar.</span>
+      <span className="solo-movil">Todavía no agregas ramos. Búscalos en Buscar y aprieta Agregar.</span>
+    </p>
+  );
   if (lista.length > 0) {
     contenido = (
       <ul className="lista-cursos">

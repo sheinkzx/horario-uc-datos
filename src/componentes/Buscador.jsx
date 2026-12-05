@@ -7,6 +7,7 @@
   - Busca por sigla o por nombre mientras se escribe.
   - Agrupa las secciones por ramo.
   - Al pasar el mouse sobre una sección, avisa para mostrarla en la semana.
+  - En pantallas táctiles no se usa la vista previa, porque no existe el mouse.
 =====================================================================
 */
 import { resumenBloques } from "../horario.js";
@@ -31,7 +32,15 @@ function TarjetaSeccion({ seccion, elegida, alAlternar, alVerPrevia }) {
   }
 
   return (
-    <div className={clase} onMouseEnter={function () { alVerPrevia(seccion); }}>
+    <div
+      className={clase}
+      onPointerEnter={function (e) {
+        // Solo con mouse: en el celular un toque no debe dejar la vista previa pegada
+        if (e.pointerType === "mouse") {
+          alVerPrevia(seccion);
+        }
+      }}
+    >
       <div className="seccion-cabecera">
         <span className="titulo">Sección {seccion.seccion}</span>
         <span className="nrc">NRC {seccion.nrc}</span>
@@ -82,7 +91,8 @@ export default function Buscador(props) {
   } else if (resultados.length > 0) {
     contenido = (
       <>
-        <p className="ayuda">Pasa el mouse sobre una sección para ver dónde caería en tu semana.</p>
+        <p className="ayuda solo-escritorio">Pasa el mouse sobre una sección para ver dónde caería en tu semana.</p>
+        <p className="ayuda solo-movil">Agrega secciones y revísalas en Mi horario, abajo.</p>
         {total > resultados.length && (
           <p className="mensaje">Se muestran {resultados.length} de {total} secciones. Escribe algo más específico para acotar.</p>
         )}

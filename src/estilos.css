@@ -8,6 +8,8 @@
   - Tarjetas blancas sobre fondo gris azulado, con modo claro y oscuro.
   - Un color por tipo de clase, con la misma leyenda que la UC.
   - Buscador fijo a la izquierda y horario a la derecha.
+  - En el celular: búsqueda y horario en vistas separadas, barra
+    inferior para cambiar entre ellas y una semana que cabe en pantalla.
 =====================================================================
 */
 :root {
@@ -271,6 +273,7 @@ main {
 .tabla-horario tbody tr:first-child td:last-child { border-top-right-radius: 8px; }
 .tabla-horario tbody tr:last-child td:nth-child(2) { border-bottom-left-radius: 8px; }
 .tabla-horario tbody tr:last-child td:last-child { border-bottom-right-radius: 8px; }
+.tabla-horario .almuerzo .almuerzo-sabado { border-left: 0; }
 .tabla-horario .almuerzo td {
   height: 24px;
   padding: 0;
@@ -336,7 +339,7 @@ main {
 /* Mis cursos y mis evaluaciones */
 .resumen {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 20px;
   align-items: start;
 }
@@ -379,3 +382,105 @@ main {
 }
 .prueba-cuando { color: var(--texto-suave); text-align: right; }
 .tarjeta .ayuda { margin-top: 10px; }
+
+/* Textos que cambian según el tipo de pantalla */
+.solo-movil { display: none; }
+
+/* Barra inferior: solo existe en el celular */
+.barra-movil { display: none; }
+
+/* Celular y tablet angosta */
+@media (max-width: 920px) {
+  .solo-movil { display: block; }
+  span.solo-movil { display: inline; }
+  .solo-escritorio { display: none; }
+
+  .pagina { padding: 14px 14px calc(84px + env(safe-area-inset-bottom)); }
+
+  .encabezado { gap: 10px; margin-bottom: 14px; }
+  .marca h1 { font-size: 21px; }
+  .pestanas { margin-left: 0; width: 100%; }
+  .pestanas button { padding: 7px 14px; }
+
+  /* Solo se ve la vista elegida en la barra inferior */
+  main.vista-buscar .semana { display: none; }
+  main.vista-horario .buscador { display: none; }
+
+  /* 16 px evita que el iPhone haga zoom al tocar el buscador */
+  .campo-busqueda input { font-size: 16px; padding: 12px 0; }
+  .resultados { overflow: visible; padding-right: 0; }
+
+  /* Botones más grandes para el dedo */
+  .seccion button { padding: 7px 16px; font-size: 13.5px; }
+  .boton-icono { width: 38px; height: 38px; }
+
+  .barra-movil {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 8px 14px calc(8px + env(safe-area-inset-bottom));
+    background: var(--superficie);
+    border-top: 1px solid var(--linea);
+    box-shadow: 0 -4px 14px rgba(24, 34, 47, 0.06);
+  }
+  .barra-movil button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: 12px;
+    background: var(--superficie-2);
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .barra-movil button[aria-pressed="true"] {
+    background: var(--acento);
+    border-color: var(--acento);
+    color: var(--superficie);
+  }
+  .contador {
+    min-width: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--amarillo);
+    color: #2B2000;
+    font-size: 13px;
+    line-height: 22px;
+  }
+}
+
+/* Celular: la semana se ajusta al ancho en vez de deslizarse */
+@media (max-width: 600px) {
+  .tarjeta { padding: 14px 12px; }
+  .tabla-horario { min-width: 0; }
+  .tabla-horario thead th:first-child { width: 36px; }
+  .tabla-horario .hora { padding-right: 5px; font-size: 10.5px; }
+  .tabla-horario td { height: 44px; padding: 2px 1px; }
+  .tabla-horario.sin-sabado .almuerzo .almuerzo-sabado { display: none; }
+  .tabla-horario.sin-sabado th:nth-child(7),
+  .tabla-horario.sin-sabado td:nth-child(7) { display: none; }
+  .tabla-horario.sin-sabado tbody tr:first-child td:nth-child(6) { border-top-right-radius: 8px; }
+  .tabla-horario.sin-sabado tbody tr:last-child td:nth-child(6) { border-bottom-right-radius: 8px; }
+  .tabla-horario.sin-sabado td:nth-child(6) { border-right: 1px solid var(--linea); }
+
+  /* Sigla arriba y sección abajo, en letra más chica */
+  .clase {
+    flex-direction: column;
+    align-items: center;
+    padding: 3px 0;
+    font-size: 9.5px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .clase-seccion { font-size: 9.5px; }
+
+  .grupo-pruebas li { flex-direction: column; gap: 0; }
+  .prueba-cuando { text-align: left; }
+}
