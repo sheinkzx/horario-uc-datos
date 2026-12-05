@@ -183,6 +183,48 @@ main {
   box-shadow: var(--sombra);
 }
 .campo-busqueda:focus-within { border-color: var(--acento); }
+
+/* Filtros: área FG, campus y escuela */
+.filtros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--texto-suave);
+}
+.filtro:first-child { grid-column: 1 / -1; }
+.filtro select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 8px;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 400;
+}
+.filtro select:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
+.limpiar-filtros {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--acento);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
 .campo-busqueda input {
   flex: 1;
   min-width: 0;
@@ -408,6 +450,7 @@ main {
 
   /* 16 px evita que el iPhone haga zoom al tocar el buscador */
   .campo-busqueda input { font-size: 16px; padding: 12px 0; }
+  .filtro select { font-size: 16px; padding: 10px; }
   .resultados { overflow: visible; padding-right: 0; }
 
   /* Botones más grandes para el dedo */

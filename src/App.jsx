@@ -8,6 +8,7 @@
   - Lee los cursos desde el JSON que se actualiza cada día en el repositorio
     horario-uc-datos.
   - Permite buscar por sigla o por nombre mientras se escribe.
+  - Permite filtrar por área de Formación General, campus y escuela.
   - Al pasar el mouse sobre una sección, se ve dónde caería en la semana.
   - Avisa cuando dos clases chocan y suma los créditos.
   - Guarda varios horarios en el navegador para compararlos.
@@ -21,7 +22,7 @@ import Buscador from "./componentes/Buscador.jsx";
 import Grilla from "./componentes/Grilla.jsx";
 import Resumen from "./componentes/Resumen.jsx";
 import useHorariosGuardados from "./useHorariosGuardados.js";
-import { prepararCursos, buscarSecciones } from "./datos.js";
+import { prepararCursos, buscarSecciones, opcionesFiltros, hayFiltros, SIN_FILTROS } from "./datos.js";
 import { armarCeldas } from "./horario.js";
 
 // Dirección del listado de cursos que el bot actualiza cada día a las 5 AM
@@ -38,6 +39,7 @@ export default function App() {
   const [totalResultados, setTotalResultados] = useState(0);
   const [buscado, setBuscado] = useState(false);
   const [vistaPrevia, setVistaPrevia] = useState(null);
+  const [filtros, setFiltros] = useState(SIN_FILTROS);
   const [guardado, setGuardado] = useHorariosGuardados();
   // Vista visible en el celular: "buscar" u "horario" (en pantallas grandes se ven ambas)
   const [vistaMovil, setVistaMovil] = useState("buscar");
@@ -62,24 +64,45 @@ export default function App() {
 
   const lista = guardado.horarios[guardado.activo];
 
+  // Opciones de los menús de filtro, calculadas una vez al cargar los cursos
+  const opciones = useMemo(function () {
+    if (!indice) {
+      return { campus: [], escuelas: [], areas: [] };
+    }
+    return opcionesFiltros(indice);
+  }, [indice]);
+
   const { celdas, topes } = useMemo(function () {
     return armarCeldas(lista, vistaPrevia);
   }, [lista, vistaPrevia]);
 
-  function buscar(texto) {
+  function buscar(texto, filtrosUsados) {
+    if (filtrosUsados === undefined) {
+      filtrosUsados = filtros;
+    }
     setConsulta(texto);
     const limpia = texto.trim();
-    // Con menos de 2 letras no se busca, para no llenar la lista de resultados
-    if (!indice || limpia.length < 2) {
+    // Con menos de 2 letras y sin filtros no se busca, para no llenar la lista de resultados
+    let muyCorta = limpia.length < 2;
+    if (limpia.length === 0 && hayFiltros(filtrosUsados)) {
+      muyCorta = false;
+    }
+    if (!indice || muyCorta) {
       setResultados([]);
       setTotalResultados(0);
       setBuscado(false);
       return;
     }
-    const encontradas = buscarSecciones(indice, limpia);
+    const encontradas = buscarSecciones(indice, limpia, filtrosUsados);
     setTotalResultados(encontradas.length);
     setResultados(encontradas.slice(0, LIMITE_RESULTADOS));
     setBuscado(true);
+  }
+
+  // Cambia un filtro y repite la búsqueda con el texto que ya estaba escrito
+  function filtrar(nuevos) {
+    setFiltros(nuevos);
+    buscar(consulta, nuevos);
   }
 
   function alternar(seccion) {
@@ -170,6 +193,9 @@ export default function App() {
           total={totalResultados}
           elegidas={lista}
           alBuscar={buscar}
+          filtros={filtros}
+          opciones={opciones}
+          alFiltrar={filtrar}
           alAlternar={alternar}
           alVerPrevia={setVistaPrevia}
         />

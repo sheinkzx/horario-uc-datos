@@ -5,6 +5,7 @@
 
   DESCRIPCIÓN
   - Busca por sigla o por nombre mientras se escribe.
+  - Filtra por área de Formación General, campus y escuela del curso.
   - Agrupa las secciones por ramo.
   - Al pasar el mouse sobre una sección, avisa para mostrarla en la semana.
   - En pantallas táctiles no se usa la vista previa, porque no existe el mouse.
@@ -12,6 +13,37 @@
 */
 import { resumenBloques } from "../horario.js";
 import { IconoLupa } from "./Iconos.jsx";
+import { AREAS_FG, SIN_FILTROS, hayFiltros } from "../datos.js";
+
+// Nombre visible de un área FG, por ejemplo "ARTS - Artes"
+function nombreArea(codigo) {
+  if (AREAS_FG[codigo]) {
+    return codigo + " - " + AREAS_FG[codigo];
+  }
+  return codigo;
+}
+
+// Un menú desplegable de filtro; no se muestra si todavía no hay opciones
+function MenuFiltro({ etiqueta, valor, opciones, textoTodos, nombreOpcion, alCambiar }) {
+  if (opciones.length === 0) {
+    return null;
+  }
+  return (
+    <label className="filtro">
+      <span>{etiqueta}</span>
+      <select value={valor} onChange={function (e) { alCambiar(e.target.value); }}>
+        <option value="">{textoTodos}</option>
+        {opciones.map(function (opcion) {
+          let texto = opcion;
+          if (nombreOpcion) {
+            texto = nombreOpcion(opcion);
+          }
+          return <option key={opcion} value={opcion}>{texto}</option>;
+        })}
+      </select>
+    </label>
+  );
+}
 
 function TarjetaSeccion({ seccion, elegida, alAlternar, alVerPrevia }) {
   let clase = "seccion";
@@ -70,6 +102,12 @@ function agrupar(resultados) {
 
 export default function Buscador(props) {
   const { cargando, errorCarga, consulta, buscado, resultados, total, elegidas, alBuscar, alAlternar, alVerPrevia } = props;
+  const { filtros, opciones, alFiltrar } = props;
+  const conFiltros = hayFiltros(filtros);
+
+  function cambiarFiltro(nombre, valor) {
+    alFiltrar({ ...filtros, [nombre]: valor });
+  }
 
   function enviar(evento) {
     evento.preventDefault();
@@ -81,26 +119,36 @@ export default function Buscador(props) {
   }
 
   // Contenido de la zona de resultados según el estado
-  let contenido = <p className="ayuda">Escribe una sigla, como IIC2233, o parte del nombre del ramo o del profesor.</p>;
+  let contenido = <p className="ayuda">Escribe una sigla, como IIC2233, o parte del nombre del ramo o del profesor. También puedes elegir solo un filtro, por ejemplo un área FG, para ver todos sus cursos.</p>;
+  let sinResultados = "No hay cursos con ese texto en 2027. Revisa la sigla o prueba con parte del nombre.";
+  let textoAcotar = "Escribe algo más específico para acotar.";
+  if (conFiltros) {
+    sinResultados = "No hay cursos que cumplan con esos filtros. Prueba quitando alguno.";
+    textoAcotar = "Escribe una sigla o nombre, o agrega otro filtro, para acotar.";
+  }
   if (errorCarga) {
     contenido = <p className="mensaje error">{errorCarga}</p>;
   } else if (cargando) {
     contenido = <p className="mensaje">Cargando cursos…</p>;
   } else if (buscado && resultados.length === 0) {
-    contenido = <p className="mensaje">No hay cursos con ese texto en 2027. Revisa la sigla o prueba con parte del nombre.</p>;
+    contenido = <p className="mensaje">{sinResultados}</p>;
   } else if (resultados.length > 0) {
     contenido = (
       <>
         <p className="ayuda solo-escritorio">Pasa el mouse sobre una sección para ver dónde caería en tu semana.</p>
         <p className="ayuda solo-movil">Agrega secciones y revísalas en Mi horario, abajo.</p>
         {total > resultados.length && (
-          <p className="mensaje">Se muestran {resultados.length} de {total} secciones. Escribe algo más específico para acotar.</p>
+          <p className="mensaje">Se muestran {resultados.length} de {total} secciones. {textoAcotar}</p>
         )}
         {agrupar(resultados).map(function ([sigla, secciones]) {
           const primera = secciones[0];
           let cantidad = secciones.length + " secciones";
           if (secciones.length === 1) {
             cantidad = "1 sección";
+          }
+          let area = "";
+          if (primera.areas.length > 0) {
+            area = ", FG " + primera.areas.map(function (c) { return AREAS_FG[c] || c; }).join(" y ");
           }
           let creditos = "";
           if (primera.creditos !== null && primera.creditos !== undefined) {
@@ -109,7 +157,7 @@ export default function Buscador(props) {
           return (
             <article className="curso" key={sigla}>
               <h2><span className="sigla">{sigla}</span> {primera.nombre}</h2>
-              <p className="detalle">{creditos}{cantidad}, {primera.campus || "campus por confirmar"}</p>
+              <p className="detalle">{creditos}{cantidad}, {primera.campus || "campus por confirmar"}{area}</p>
               {secciones.map(function (s) {
                 return (
                   <TarjetaSeccion
@@ -141,6 +189,35 @@ export default function Buscador(props) {
           disabled={cargando}
         />
       </form>
+      <div className="filtros">
+        <MenuFiltro
+          etiqueta="Área de Formación General"
+          valor={filtros.area}
+          opciones={opciones.areas}
+          textoTodos="Todas"
+          nombreOpcion={nombreArea}
+          alCambiar={function (v) { cambiarFiltro("area", v); }}
+        />
+        <MenuFiltro
+          etiqueta="Campus"
+          valor={filtros.campus}
+          opciones={opciones.campus}
+          textoTodos="Todos"
+          alCambiar={function (v) { cambiarFiltro("campus", v); }}
+        />
+        <MenuFiltro
+          etiqueta="Escuela del curso"
+          valor={filtros.escuela}
+          opciones={opciones.escuelas}
+          textoTodos="Todas"
+          alCambiar={function (v) { cambiarFiltro("escuela", v); }}
+        />
+        {conFiltros && (
+          <button type="button" className="limpiar-filtros" onClick={function () { alFiltrar(SIN_FILTROS); }}>
+            Quitar filtros
+          </button>
+        )}
+      </div>
       <div className="resultados" onMouseLeave={function () { alVerPrevia(null); }}>
         {contenido}
       </div>
