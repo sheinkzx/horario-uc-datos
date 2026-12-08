@@ -9,6 +9,8 @@
     horario-uc-datos.
   - Permite buscar por sigla o por nombre mientras se escribe.
   - Permite filtrar por área de Formación General, campus y escuela.
+  - Muestra los requisitos de cada ramo en un cuadro aparte; el archivo
+    de requisitos se descarga recién la primera vez que se abre uno.
   - Al pasar el mouse sobre una sección, se ve dónde caería en la semana.
   - Avisa cuando dos clases chocan y suma los créditos.
   - Guarda varios horarios en el navegador para compararlos.
@@ -16,16 +18,20 @@
     barra inferior para cambiar entre ellas.
 =====================================================================
 */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Encabezado from "./componentes/Encabezado.jsx";
 import Buscador from "./componentes/Buscador.jsx";
 import Grilla from "./componentes/Grilla.jsx";
 import Resumen from "./componentes/Resumen.jsx";
 import useHorariosGuardados from "./useHorariosGuardados.js";
+import Requisitos from "./componentes/Requisitos.jsx";
 import { prepararCursos, buscarSecciones, opcionesFiltros, hayFiltros, SIN_FILTROS } from "./datos.js";
 import { armarCeldas } from "./horario.js";
 
 // Dirección del listado de cursos que el bot actualiza cada día a las 5 AM
+// Requisitos de cada ramo (prerrequisitos, restricciones y equivalencias)
+const URL_REQUISITOS = "https://raw.githubusercontent.com/sheinkzx/horario-uc-datos/main/requisitos.json";
+
 const URL_CURSOS = "https://raw.githubusercontent.com/sheinkzx/horario-uc-datos/main/cursos202720.json";
 
 // Máximo de secciones que se muestran por búsqueda
@@ -40,6 +46,11 @@ export default function App() {
   const [buscado, setBuscado] = useState(false);
   const [vistaPrevia, setVistaPrevia] = useState(null);
   const [filtros, setFiltros] = useState(SIN_FILTROS);
+  // Ramo cuyo cuadro de requisitos está abierto (null si no hay ninguno)
+  const [ramoRequisitos, setRamoRequisitos] = useState(null);
+  const [requisitos, setRequisitos] = useState(null);
+  const [errorRequisitos, setErrorRequisitos] = useState("");
+  const pidiendoRequisitos = useRef(false);
   const [guardado, setGuardado] = useHorariosGuardados();
   // Vista visible en el celular: "buscar" u "horario" (en pantallas grandes se ven ambas)
   const [vistaMovil, setVistaMovil] = useState("buscar");
@@ -97,6 +108,39 @@ export default function App() {
     setTotalResultados(encontradas.length);
     setResultados(encontradas.slice(0, LIMITE_RESULTADOS));
     setBuscado(true);
+  }
+
+  // Abre el cuadro de requisitos; la primera vez descarga el archivo
+  function verRequisitos(seccion) {
+    setRamoRequisitos({ sigla: seccion.sigla, nombre: seccion.nombre });
+    if (requisitos || pidiendoRequisitos.current) {
+      return;
+    }
+    pidiendoRequisitos.current = true;
+    setErrorRequisitos("");
+    fetch(URL_REQUISITOS)
+      .then(function (respuesta) {
+        if (!respuesta.ok) {
+          throw new Error("HTTP " + respuesta.status);
+        }
+        return respuesta.json();
+      })
+      .then(function (datos) {
+        setRequisitos(datos);
+      })
+      .catch(function (error) {
+        console.error(error);
+        setErrorRequisitos("No se pudieron cargar los requisitos. Revisa tu conexión e intenta de nuevo.");
+      })
+      .finally(function () {
+        pidiendoRequisitos.current = false;
+      });
+  }
+
+  // Al tocar una sigla dentro de los requisitos, se cierra el cuadro y se busca ese ramo
+  function buscarDesdeRequisitos(sigla) {
+    setRamoRequisitos(null);
+    buscarDesdeResumen(sigla);
   }
 
   // Cambia un filtro y repite la búsqueda con el texto que ya estaba escrito
@@ -196,6 +240,7 @@ export default function App() {
           filtros={filtros}
           opciones={opciones}
           alFiltrar={filtrar}
+          alVerRequisitos={verRequisitos}
           alAlternar={alternar}
           alVerPrevia={setVistaPrevia}
         />
@@ -204,6 +249,16 @@ export default function App() {
           <Resumen lista={lista} alQuitar={alternar} alBuscar={buscarDesdeResumen} />
         </section>
       </main>
+      {ramoRequisitos && (
+        <Requisitos
+          sigla={ramoRequisitos.sigla}
+          nombre={ramoRequisitos.nombre}
+          requisitos={requisitos}
+          error={errorRequisitos}
+          alCerrar={function () { setRamoRequisitos(null); }}
+          alBuscar={buscarDesdeRequisitos}
+        />
+      )}
       <nav className="barra-movil" aria-label="Cambiar de vista">
         <button
           type="button"

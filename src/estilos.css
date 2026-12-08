@@ -249,6 +249,81 @@ main {
 }
 .curso h2 { font-size: 14.5px; line-height: 1.3; }
 .curso .sigla { color: var(--acento); }
+.curso-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.boton-requisitos {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.boton-requisitos:hover { border-color: var(--acento); color: var(--acento); }
+
+/* Cuadro de requisitos */
+.dialogo-requisitos {
+  width: min(640px, calc(100vw - 28px));
+  max-height: calc(100vh - 40px);
+  padding: 0;
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: 0 18px 50px rgba(10, 18, 28, 0.28);
+}
+.dialogo-requisitos::backdrop { background: rgba(10, 18, 28, 0.45); }
+.dialogo-cuerpo { padding: 16px 18px 18px; }
+.dialogo-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.dialogo-cabecera h2 { font-size: 17px; line-height: 1.3; padding-top: 6px; }
+.dialogo-cabecera .sigla { color: var(--acento); }
+.tabla-requisitos { margin: 0; border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; }
+.fila-requisito {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+}
+.fila-requisito + .fila-requisito { border-top: 1px solid var(--linea); }
+.fila-requisito dt {
+  padding: 10px 12px;
+  background: var(--superficie-2);
+  color: var(--texto-suave);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.fila-requisito dd {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.fila-requisito dd.sin-dato { color: var(--texto-suave); }
+.sigla-requisito {
+  padding: 0 2px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--acento-suave);
+  color: var(--acento);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sigla-requisito:hover { text-decoration: underline; }
+
 .curso .detalle { color: var(--texto-suave); font-size: 12.5px; margin: 2px 0 8px; }
 .seccion {
   padding: 9px 10px;
@@ -451,6 +526,10 @@ main {
   /* 16 px evita que el iPhone haga zoom al tocar el buscador */
   .campo-busqueda input { font-size: 16px; padding: 12px 0; }
   .filtro select { font-size: 16px; padding: 10px; }
+  .boton-requisitos { padding: 6px 12px; font-size: 13px; }
+  .fila-requisito { grid-template-columns: 1fr; }
+  .fila-requisito dt { padding-bottom: 6px; }
+  .fila-requisito dd { padding-top: 6px; }
   .resultados { overflow: visible; padding-right: 0; }
 
   /* Botones más grandes para el dedo */

@@ -6,6 +6,7 @@
   DESCRIPCIÓN
   - Busca por sigla o por nombre mientras se escribe.
   - Filtra por área de Formación General, campus y escuela del curso.
+  - Cada ramo tiene un botón para ver sus requisitos.
   - Agrupa las secciones por ramo.
   - Al pasar el mouse sobre una sección, avisa para mostrarla en la semana.
   - En pantallas táctiles no se usa la vista previa, porque no existe el mouse.
@@ -102,7 +103,7 @@ function agrupar(resultados) {
 
 export default function Buscador(props) {
   const { cargando, errorCarga, consulta, buscado, resultados, total, elegidas, alBuscar, alAlternar, alVerPrevia } = props;
-  const { filtros, opciones, alFiltrar } = props;
+  const { filtros, opciones, alFiltrar, alVerRequisitos } = props;
   const conFiltros = hayFiltros(filtros);
 
   function cambiarFiltro(nombre, valor) {
@@ -156,7 +157,12 @@ export default function Buscador(props) {
           }
           return (
             <article className="curso" key={sigla}>
-              <h2><span className="sigla">{sigla}</span> {primera.nombre}</h2>
+              <div className="curso-cabecera">
+                <h2><span className="sigla">{sigla}</span> {primera.nombre}</h2>
+                <button type="button" className="boton-requisitos" onClick={function () { alVerRequisitos(primera); }}>
+                  Requisitos
+                </button>
+              </div>
               <p className="detalle">{creditos}{cantidad}, {primera.campus || "campus por confirmar"}{area}</p>
               {secciones.map(function (s) {
                 return (
