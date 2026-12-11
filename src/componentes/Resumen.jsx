@@ -10,8 +10,8 @@
   - "Mis evaluaciones": pruebas publicadas, agrupadas por ramo.
 =====================================================================
 */
-import { DIAS_LARGOS, esEvaluacion, formatoHora } from "../horario.js";
 import { IconoLupa, IconoQuitar } from "./Iconos.jsx";
+import Evaluaciones from "./Evaluaciones.jsx";
 
 function MisCursos({ lista, alQuitar, alBuscar }) {
   let creditos = 0;
@@ -94,64 +94,11 @@ function MisCursos({ lista, alQuitar, alBuscar }) {
   );
 }
 
-function MisEvaluaciones({ lista }) {
-  const grupos = [];
-  for (const s of lista) {
-    const pruebas = s.bloques.filter(esEvaluacion);
-    if (pruebas.length > 0) {
-      grupos.push({ s: s, pruebas: pruebas });
-    }
-  }
-
-  let contenido = <p className="vacio">Tus ramos aún no tienen pruebas publicadas.</p>;
-  if (grupos.length > 0) {
-    contenido = (
-      <>
-        {grupos.map(function (g) {
-          return (
-            <div className="grupo-pruebas" key={g.s.nrc}>
-              <h3>{g.s.sigla}-{g.s.seccion}</h3>
-              <ul>
-                {g.pruebas.map(function (b, i) {
-                  let dia = b.dias.map(function (d) { return DIAS_LARGOS[d]; }).join(", ");
-                  if (!dia) {
-                    dia = "día por publicar";
-                  }
-                  let hora = "";
-                  if (b.inicio && b.fin) {
-                    hora = ", " + formatoHora(b.inicio) + "–" + formatoHora(b.fin);
-                  }
-                  return (
-                    <li key={i}>
-                      <span className="prueba-nombre">{b.tipoNombre}</span>
-                      <span className="prueba-cuando">{dia}{hora}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          );
-        })}
-        <p className="ayuda">Solo se sabe el día de la semana; la fecha exacta no viene en el archivo.</p>
-      </>
-    );
-  }
-
-  return (
-    <div className="tarjeta">
-      <div className="tarjeta-cabecera">
-        <h2>Mis evaluaciones</h2>
-      </div>
-      {contenido}
-    </div>
-  );
-}
-
 export default function Resumen({ lista, alQuitar, alBuscar }) {
   return (
     <div className="resumen">
       <MisCursos lista={lista} alQuitar={alQuitar} alBuscar={alBuscar} />
-      <MisEvaluaciones lista={lista} />
+      <Evaluaciones lista={lista} />
     </div>
   );
 }

@@ -12,7 +12,7 @@ export default function Encabezado({ nombres, activo, alElegir, alCopiar, alBorr
   return (
     <header className="encabezado">
       <div className="marca">
-        <h1>Mi horario</h1>
+        <h1>BuscaCursos Zero</h1>
         <span className="periodo">2027-1</span>
       </div>
       <nav className="pestanas" aria-label="Horarios guardados">

@@ -1,4 +1,4 @@
-# Mi horario 2027
+# BuscaCursos Zero
 
 La aplicación lee los cursos desde `cursos202720.json` en el repo
 `horario-uc-datos`, que se actualiza solo cada día a las 5 AM.

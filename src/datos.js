@@ -95,7 +95,9 @@ function aBloque(fila) {
     inicio: fila[1] ?? "",
     fin: fila[2] ?? "",
     tipoNombre: decodificar(fila[3] ?? "Clase"),
-    sala: limpiarSala(fila[4])
+    sala: limpiarSala(fila[4]),
+    fechaInicio: fila[5] ?? "",
+    fechaFin: fila[6] ?? ""
   };
 }
 

@@ -73,7 +73,20 @@ export default function App() {
       });
   }, []);
 
-  const lista = guardado.horarios[guardado.activo];
+  const lista = useMemo(function () {
+    const actual = guardado.horarios[guardado.activo];
+    if (!indice) {
+      return actual;
+    }
+    // Actualiza secciones guardadas antes con los datos frescos del JSON (por ejemplo, fechas de evaluaciones)
+    const porNrc = new Map();
+    for (const item of indice) {
+      porNrc.set(item.seccion.nrc, item.seccion);
+    }
+    return actual.map(function (s) {
+      return porNrc.get(s.nrc) || s;
+    });
+  }, [guardado, indice]);
 
   // Opciones de los menús de filtro, calculadas una vez al cargar los cursos
   const opciones = useMemo(function () {
