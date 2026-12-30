@@ -762,7 +762,31 @@ main {
 .seccion-cabecera { display: flex; align-items: center; gap: 8px; }
 .seccion .titulo { font-weight: 700; }
 .seccion .nrc { color: var(--texto-suave); font-size: 12px; }
-.seccion button {
+.seccion .boton-nrc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--texto-suave);
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.seccion .boton-nrc svg { width: 12px; height: 12px; flex-shrink: 0; }
+.seccion .boton-nrc:hover {
+  border-color: var(--linea-fuerte);
+  background: var(--superficie);
+  color: var(--acento);
+}
+.seccion .boton-nrc.copiado {
+  border-color: var(--grupo-borde);
+  background: var(--grupo-bg);
+  color: var(--grupo-t);
+}
+.seccion .boton-agregar-seccion {
   margin-left: auto;
   padding: 3px 12px;
   border: 1px solid var(--acento);
@@ -772,7 +796,7 @@ main {
   font-weight: 700;
   font-size: 12.5px;
 }
-.seccion.elegida button { background: var(--acento); color: var(--superficie); }
+.seccion.elegida .boton-agregar-seccion { background: var(--acento); color: var(--superficie); }
 .seccion .profesor { font-size: 12.5px; margin-top: 2px; }
 .seccion .bloques { list-style: none; margin: 4px 0 0; padding: 0; font-size: 12.5px; color: var(--texto-suave); }
 .seccion .vacantes { font-size: 12px; color: var(--texto-suave); margin-top: 4px; }
@@ -909,6 +933,11 @@ main {
   color: var(--texto-suave);
 }
 .boton-icono:hover { color: var(--acento); border-color: var(--acento); }
+.boton-icono.copiado {
+  color: var(--grupo-t);
+  border-color: var(--grupo-borde);
+  background: var(--grupo-bg);
+}
 .boton-icono.quitar:hover { color: var(--tope); border-color: var(--tope); background: var(--tope-suave); }
 
 /* Botón para abrir calendario y lista compacta en la tarjeta */
@@ -1167,7 +1196,7 @@ main {
   .resultados { overflow: visible; padding-right: 0; }
 
   /* Botones más grandes para el dedo */
-  .seccion button { padding: 7px 16px; font-size: 13.5px; }
+  .seccion .boton-agregar-seccion { padding: 7px 16px; font-size: 13.5px; }
   .boton-icono { width: 38px; height: 38px; }
 
   .barra-movil {
@@ -1863,6 +1892,178 @@ main {
   gap: 6px;
 }
 
+/* Modal para copiar NRCs (1 x 1 o individual) */
+.dialogo-nrcs {
+  width: min(640px, calc(100vw - 28px));
+  max-height: calc(100vh - 36px);
+  padding: 0;
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: 0 18px 50px rgba(10, 18, 28, 0.28);
+}
+.dialogo-nrcs::backdrop { background: rgba(10, 18, 28, 0.45); }
+.nrcs-descripcion {
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.nrcs-descripcion code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--superficie-2);
+  border: 1px solid var(--linea);
+  color: var(--texto);
+  font-size: 12px;
+}
+.nrcs-tabla-contenedor {
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  overflow-x: auto;
+  max-height: min(380px, 48vh);
+  overflow-y: auto;
+}
+.tabla-nrcs {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.tabla-nrcs thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 10px;
+  background: var(--superficie-2);
+  border-bottom: 1px solid var(--linea);
+  color: var(--texto-suave);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.tabla-nrcs tbody td {
+  padding: 9px 10px;
+  border-top: 1px solid var(--linea);
+  vertical-align: middle;
+}
+.tabla-nrcs tbody tr:first-child td { border-top: 0; }
+.tabla-nrcs tbody tr:hover { background: var(--superficie-2); }
+.tabla-nrcs tbody tr.fila-sin-seleccion { opacity: 0.58; }
+.tabla-nrcs tbody tr.fila-en-curso {
+  background: var(--acento-suave);
+}
+.tabla-nrcs .col-check {
+  width: 36px;
+  text-align: center;
+}
+.tabla-nrcs .col-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--acento);
+  cursor: pointer;
+  vertical-align: middle;
+}
+.tabla-nrcs .col-curso {
+  cursor: pointer;
+}
+.nrc-curso-principal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.nrc-curso-nombre {
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+.nrc-curso-duenos {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.tabla-nrcs .col-nrc {
+  width: 90px;
+  white-space: nowrap;
+}
+.codigo-nrc {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--superficie-2);
+  border: 1px solid var(--linea);
+  font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--texto);
+}
+.codigo-nrc.copiado {
+  border-color: var(--grupo-borde);
+  background: var(--grupo-bg);
+  color: var(--grupo-t);
+}
+.tabla-nrcs .col-accion {
+  width: 108px;
+  text-align: right;
+  white-space: nowrap;
+}
+.boton-copiar-uno {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--texto);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.boton-copiar-uno:hover:not(:disabled) {
+  border-color: var(--acento);
+  background: var(--acento-suave);
+  color: var(--acento);
+}
+.boton-copiar-uno.copiado,
+.boton-copiar-uno.listo {
+  border-color: var(--grupo-borde);
+  background: var(--grupo-bg);
+  color: var(--grupo-t);
+}
+.nrcs-estado {
+  margin-top: 12px;
+}
+.nrcs-estado.en-curso {
+  font-weight: 700;
+}
+.nrcs-progreso {
+  opacity: 0.85;
+}
+.nrcs-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linea);
+}
+.nrcs-pie > .boton-grupo,
+.boton-copiar-secuencia {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.nrcs-pie-derecha {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 @media (max-width: 720px) {
   .selector-desplegable { position: static; }
   .panel-acordeon,
@@ -1882,4 +2083,6 @@ main {
   .exportar-formatos { grid-template-columns: repeat(2, 1fr); }
   .exportar-pie { flex-direction: column; align-items: stretch; }
   .exportar-botones { justify-content: flex-end; }
+  .nrcs-pie { flex-direction: column; align-items: stretch; }
+  .nrcs-pie-derecha { justify-content: flex-end; }
 }

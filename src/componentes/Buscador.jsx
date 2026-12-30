@@ -13,10 +13,11 @@
   - En pantallas táctiles no se usa la vista previa, porque no existe el mouse.
 =====================================================================
 */
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { evaluarSeccionEnGrupo, resumenBloques } from "../horario.js";
-import { IconoLupa } from "./Iconos.jsx";
+import { IconoCheck, IconoCopiar, IconoLupa } from "./Iconos.jsx";
 import { AREAS_FG, SIN_FILTROS, hayFiltros } from "../datos.js";
+import { copiarAlPortapapeles } from "./CopiarNrcs.jsx";
 
 // Nombre visible de un área FG, por ejemplo "ARTS - Artes"
 function nombreArea(codigo) {
@@ -49,6 +50,32 @@ function MenuFiltro({ etiqueta, valor, opciones, textoTodos, nombreOpcion, alCam
 }
 
 function TarjetaSeccion({ seccion, elegida, evaluacion, modoGrupo, textoBotonAgregar, alAlternar, alVerPrevia }) {
+  const [copiado, setCopiado] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(function () {
+    return function () {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  async function copiarNrc(evento) {
+    evento.stopPropagation();
+    const ok = await copiarAlPortapapeles(seccion.nrc);
+    if (!ok) {
+      return;
+    }
+    setCopiado(true);
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+    timerRef.current = setTimeout(function () {
+      setCopiado(false);
+    }, 1400);
+  }
+
   let clase = "seccion";
   let textoBoton = textoBotonAgregar || "Agregar";
   if (elegida) {
@@ -98,8 +125,17 @@ function TarjetaSeccion({ seccion, elegida, evaluacion, modoGrupo, textoBotonAgr
     >
       <div className="seccion-cabecera">
         <span className="titulo">Sección {seccion.seccion}</span>
-        <span className="nrc">NRC {seccion.nrc}</span>
-        <button type="button" onClick={function () { alAlternar(seccion); }}>{textoBoton}</button>
+        <button
+          type="button"
+          className={"boton-nrc" + (copiado ? " copiado" : "")}
+          onClick={copiarNrc}
+          title={copiado ? "NRC copiado" : "Copiar NRC " + seccion.nrc}
+          aria-label={copiado ? "NRC " + seccion.nrc + " copiado" : "Copiar NRC " + seccion.nrc}
+        >
+          {copiado ? <IconoCheck /> : <IconoCopiar />}
+          <span>{copiado ? "Copiado" : "NRC " + seccion.nrc}</span>
+        </button>
+        <button type="button" className="boton-agregar-seccion" onClick={function () { alAlternar(seccion); }}>{textoBoton}</button>
       </div>
       {(etiquetaEstado || etiquetaYaTienen) && (
         <div className="seccion-estados">

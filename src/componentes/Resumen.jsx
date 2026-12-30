@@ -13,11 +13,42 @@
   - Acompaña el listado con las evaluaciones correspondientes.
 =====================================================================
 */
-import { useMemo } from "react";
-import { IconoGrupo, IconoLupa, IconoQuitar } from "./Iconos.jsx";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { IconoCheck, IconoCopiar, IconoGrupo, IconoLupa, IconoQuitar } from "./Iconos.jsx";
 import Evaluaciones from "./Evaluaciones.jsx";
+import CopiarNrcs, { copiarAlPortapapeles } from "./CopiarNrcs.jsx";
 
-function MisCursos({ lista, alQuitar, alBuscar }) {
+function useCopiaRapida() {
+  const [copiadoNrc, setCopiadoNrc] = useState(null);
+  const timerRef = useRef(null);
+
+  useEffect(function () {
+    return function () {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  async function copiar(nrc) {
+    const ok = await copiarAlPortapapeles(nrc);
+    if (!ok) {
+      return;
+    }
+    setCopiadoNrc(nrc);
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+    timerRef.current = setTimeout(function () {
+      setCopiadoNrc(null);
+    }, 1500);
+  }
+
+  return { copiadoNrc, copiar };
+}
+
+function MisCursos({ lista, alQuitar, alBuscar, alAbrirCopiarNrcs }) {
+  const { copiadoNrc, copiar } = useCopiaRapida();
   let creditos = 0;
   let faltanCreditos = false;
   for (const s of lista) {
@@ -63,6 +94,15 @@ function MisCursos({ lista, alQuitar, alBuscar }) {
               <div className="curso-acciones">
                 <button
                   type="button"
+                  className={"boton-icono" + (copiadoNrc === s.nrc ? " copiado" : "")}
+                  aria-label={copiadoNrc === s.nrc ? "NRC " + s.nrc + " copiado" : "Copiar NRC " + s.nrc}
+                  title={copiadoNrc === s.nrc ? "NRC copiado" : "Copiar NRC " + s.nrc}
+                  onClick={function () { copiar(s.nrc); }}
+                >
+                  {copiadoNrc === s.nrc ? <IconoCheck /> : <IconoCopiar />}
+                </button>
+                <button
+                  type="button"
                   className="boton-icono"
                   aria-label={"Buscar otras secciones de " + s.sigla}
                   title="Ver otras secciones"
@@ -90,8 +130,20 @@ function MisCursos({ lista, alQuitar, alBuscar }) {
   return (
     <div className="tarjeta">
       <div className="tarjeta-cabecera">
-        <h2>Mis cursos</h2>
-        {lista.length > 0 && <span className="total">{textoTotal}</span>}
+        <div className="grilla-titulo-grupo">
+          <h2>Mis cursos</h2>
+          {lista.length > 0 && <span className="total">{textoTotal}</span>}
+        </div>
+        {lista.length > 0 && (
+          <button
+            type="button"
+            className="boton-exportar"
+            onClick={alAbrirCopiarNrcs}
+          >
+            <IconoCopiar />
+            <span>Copiar NRCs</span>
+          </button>
+        )}
       </div>
       {contenido}
     </div>
@@ -100,8 +152,9 @@ function MisCursos({ lista, alQuitar, alBuscar }) {
 
 function CursosGrupo({
   cursosGrupo, puedeEditar, hayIntegrantesVisibles,
-  alQuitar, alQuitarDePersona, alBuscar
+  alQuitar, alQuitarDePersona, alBuscar, alAbrirCopiarNrcs
 }) {
+  const { copiadoNrc, copiar } = useCopiaRapida();
   const textoTotal = cursosGrupo.length === 1 ? "1 curso" : cursosGrupo.length + " cursos";
 
   let contenido;
@@ -177,6 +230,15 @@ function CursosGrupo({
               <div className="curso-acciones">
                 <button
                   type="button"
+                  className={"boton-icono" + (copiadoNrc === s.nrc ? " copiado" : "")}
+                  aria-label={copiadoNrc === s.nrc ? "NRC " + s.nrc + " copiado" : "Copiar NRC " + s.nrc}
+                  title={copiadoNrc === s.nrc ? "NRC copiado" : "Copiar NRC " + s.nrc}
+                  onClick={function () { copiar(s.nrc); }}
+                >
+                  {copiadoNrc === s.nrc ? <IconoCheck /> : <IconoCopiar />}
+                </button>
+                <button
+                  type="button"
                   className="boton-icono"
                   aria-label={"Buscar otras secciones de " + s.sigla}
                   title="Ver otras secciones"
@@ -206,8 +268,20 @@ function CursosGrupo({
   return (
     <div className="tarjeta">
       <div className="tarjeta-cabecera">
-        <h2>Cursos del grupo</h2>
-        {cursosGrupo.length > 0 && <span className="total">{textoTotal}</span>}
+        <div className="grilla-titulo-grupo">
+          <h2>Cursos del grupo</h2>
+          {cursosGrupo.length > 0 && <span className="total">{textoTotal}</span>}
+        </div>
+        {cursosGrupo.length > 0 && (
+          <button
+            type="button"
+            className="boton-exportar"
+            onClick={alAbrirCopiarNrcs}
+          >
+            <IconoCopiar />
+            <span>Copiar NRCs</span>
+          </button>
+        )}
       </div>
       {contenido}
     </div>
@@ -218,6 +292,8 @@ export default function Resumen({
   lista, modoGrupo, cursosGrupo, puedeEditarGrupo, hayIntegrantesVisibles,
   alQuitar, alQuitarDePersona, alBuscar
 }) {
+  const [copiarAbierto, setCopiarAbierto] = useState(false);
+
   const { seccionesGrupo, duenosPorNrc } = useMemo(function () {
     const secciones = [];
     const mapa = new Map();
@@ -238,20 +314,40 @@ export default function Resumen({
           alQuitar={alQuitar}
           alQuitarDePersona={alQuitarDePersona}
           alBuscar={alBuscar}
+          alAbrirCopiarNrcs={function () { setCopiarAbierto(true); }}
         />
         <Evaluaciones
           lista={seccionesGrupo}
           modoGrupo={true}
           duenosPorNrc={duenosPorNrc}
         />
+        {copiarAbierto && (cursosGrupo || []).length > 0 && (
+          <CopiarNrcs
+            items={cursosGrupo}
+            modoGrupo={true}
+            alCerrar={function () { setCopiarAbierto(false); }}
+          />
+        )}
       </div>
     );
   }
 
   return (
     <div className="resumen">
-      <MisCursos lista={lista} alQuitar={alQuitar} alBuscar={alBuscar} />
+      <MisCursos
+        lista={lista}
+        alQuitar={alQuitar}
+        alBuscar={alBuscar}
+        alAbrirCopiarNrcs={function () { setCopiarAbierto(true); }}
+      />
       <Evaluaciones lista={lista} />
+      {copiarAbierto && lista.length > 0 && (
+        <CopiarNrcs
+          items={lista}
+          modoGrupo={false}
+          alCerrar={function () { setCopiarAbierto(false); }}
+        />
+      )}
     </div>
   );
 }
